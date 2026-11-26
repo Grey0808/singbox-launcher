@@ -24,6 +24,7 @@ import (
 
 	"singbox-launcher/core/config/configtypes"
 	"singbox-launcher/core/config/linkmap"
+	"singbox-launcher/core/config/nodeflow"
 	"singbox-launcher/core/config/registry"
 	"singbox-launcher/core/config/subscription"
 )
@@ -440,5 +441,58 @@ func TestContractCorpusBody(t *testing.T) {
 				t.Errorf("расхождение с контрактом\n--- got ---\n%s\n--- want ---\n%s", got, want)
 			}
 		})
+	}
+}
+
+func TestRealityClientVersionSubscription(t *testing.T) {
+	const body = `{"outbounds":[
+		{"type":"vless","tag":"reality-versioned","server":"example.org","server_port":443,
+		 "uuid":"00000000-0000-4000-8000-000000000001","flow":"xtls-rprx-vision",
+		 "tls":{"enabled":true,"utls":{"enabled":true,"fingerprint":"qq"},
+		        "reality":{"enabled":true,"public_key":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+		                   "client_version":"0.0.1"}}},
+		{"type":"hysteria2","tag":"mobile","server":"example.org","server_port":443,
+		 "password":"test-password","tls":{"enabled":true}}
+	]}`
+	nodes, drops, _ := parseCorpusBody(t, body)
+	if len(nodes) != 2 || len(drops) != 0 {
+		t.Fatalf("subscription imported %d nodes, dropped %d", len(nodes), len(drops))
+	}
+	rendered, _, err := canonNodeDrop(nodes[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	tls, _ := rendered.Entry["tls"].(map[string]any)
+	reality, _ := tls["reality"].(map[string]any)
+	if got := reality["client_version"]; got != "0.0.1" {
+		t.Fatalf("emitted REALITY client version = %v", got)
+	}
+	const capability = "with_lx_reality_client_version"
+	if refusal := nodeflow.NodeCoreRefusal("vless", rendered.Entry, nodeflow.CoreInfo{
+		Tags: []string{"with_utls", capability},
+	}); refusal != nil {
+		t.Fatalf("custom core rejected the node: %+v", refusal)
+	}
+	if refusal := nodeflow.NodeCoreRefusal("vless", rendered.Entry, nodeflow.CoreInfo{
+		Tags: []string{"with_utls"},
+	}); refusal == nil || refusal.Code != "reality_client_version_core_unsupported" {
+		t.Fatalf("stock core did not reject the node: %+v", refusal)
+	}
+	old, _, err := canonNodeDrop(nodes[1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if refusal := nodeflow.NodeCoreRefusal("hysteria2", old.Entry, nodeflow.CoreInfo{
+		Tags: []string{"with_utls", "with_quic"},
+	}); refusal != nil {
+		t.Fatalf("stock core rejected the Hysteria2 node: %+v", refusal)
+	}
+
+	nodes, _, _ = parseCorpusBody(t, strings.Replace(body, "0.0.1", "256.0.1", 1))
+	if len(nodes) != 2 {
+		t.Fatalf("parsed %d nodes, want 2 before materialization", len(nodes))
+	}
+	if _, _, refusal := materializeParsedNodeBody(nodes[0]); refusal == nil || refusal.Code != "reality_client_version_invalid" {
+		t.Fatalf("invalid REALITY version was not rejected at materialization: %+v", refusal)
 	}
 }

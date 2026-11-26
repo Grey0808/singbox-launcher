@@ -297,6 +297,11 @@ The node body itself — the sing-box JSON kept in the launcher state. The path 
   - Default: `""`
   - Meaningless without: `tls.reality.public_key`
   - Only written when: core ≥ `1.14.1-lx.4`, lx fork only
+- <a id="body-tls-reality-client-version"></a>**`tls.reality.client_version`** — Version advertised by this node in the REALITY handshake.
+  - Type: string, must match `^(0|[1-9][0-9]?|1[0-9]{2}|2[0-4][0-9]|25[0-5])(\.(0|[1-9][0-9]?|1[0-9]{2}|2[0-4][0-9]|25[0-5])){2}$`, means "not set": `""`
+  - Meaningless without: `tls.reality.public_key`
+  - Only written when: lx fork only, build tag `with_lx_reality_client_version`
+  - On a core that lacks it the whole node is dropped at build: `reality_client_version_core_unsupported`
 - <a id="body-idle-timeout"></a>**`idle_timeout`** — Close the QUIC connection after this idle period.
   - Type: duration
 - <a id="body-keep-alive-period"></a>**`keep_alive_period`** — Interval between QUIC keepalive packets.

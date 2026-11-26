@@ -10780,3 +10780,7 @@ UI лаунчера: галка «Block HTTPS/SVCB records (no ECH)» в DNS-в�
 Образец у лаунчера: проверка `core/config/chain_validate.go` (`ChainDetourProblems`, её же зовёт редактор через `ChainEditProblems`), санитайзер графа `core/build/outbound_graph_chain_detour.go` (тест `TestSanitizeChainDetourRewrite`), гейт `core/config/nodeflow/config_gate.go`, нормализация тела `core/state/sources_v7.go` (`chainBodyRemovedKeys`).
 
 Задачи вам: синк 1.1.184 одним шагом с пином rc2; снятие трёх ключей из формы цепочки, состояния и импорта; `lx.detour.mtu_align` вместо `lx.mtu_align`; проверки п. 3 на сборке и в редакторе цепочки; ответ с sha.
+
+## 188. Контракт 1.1.185 — версия клиента REALITY
+
+При синхронизации реестра сохранять необязательное поле `tls.reality.client_version` при импорте native outbound. Допустимы три десятичных числа от 0 до 255 через точку. Узел с явной версией требует `with_lx_reality_client_version`. Сохраняются индивидуальные предупреждения о некорректном значении и несовместимом ядре.

@@ -82,6 +82,8 @@ The `contract/registry/warnings.json` dictionary is shared with LxBox: both apps
 - [`protocol_extension_unsupported`](#protocol_extension_unsupported) · `error` — Protocol {scheme} is not supported in this app
 - [`protocol_unsupported`](#protocol_unsupported) · `error` — Protocol {scheme} is not supported
 - [`provider_banner_link`](#provider_banner_link) · `info` — Subscription: provider notice instead of a server
+- [`reality_client_version_core_unsupported`](#reality_client_version_core_unsupported) · `error` — REALITY client version unavailable
+- [`reality_client_version_invalid`](#reality_client_version_invalid) · `error` — Invalid REALITY client version
 - [`reality_fp_not_chrome`](#reality_fp_not_chrome) · `info` — REALITY: fingerprint {value} may not connect
 - [`reality_fp_random_pinned`](#reality_fp_random_pinned) · `info` — REALITY: fingerprint random pinned to chrome
 - [`reality_key_share_invalid`](#reality_key_share_invalid) · `info` — REALITY: key_share removed
@@ -899,6 +901,7 @@ The `contract/registry/warnings.json` dictionary is shared with LxBox: both apps
 - [`tls`](protocols/_tls.md)
   - [`client_certificate`](protocols/_tls.md#body-client-certificate) — set without `tls.client_key` → removed
   - [`client_key`](protocols/_tls.md#body-client-key) — set without `tls.client_certificate` → removed
+  - [`reality.client_version`](protocols/_tls.md#body-reality-client-version) — set without `tls.reality.public_key` → removed
   - [`reality.key_share`](protocols/_tls.md#body-reality-key-share) — set without `tls.reality.public_key` → removed
   - [`reality.short_id`](protocols/_tls.md#body-reality-short-id) — set without `tls.reality.public_key` → removed
   - [`spoof_method`](protocols/_tls.md#body-spoof-method) — set without `tls.spoof` → removed
@@ -1508,6 +1511,39 @@ The `contract/registry/warnings.json` dictionary is shared with LxBox: both apps
 **Where it comes from:**
 
 - Node or subscription level: no field in the registry points at this code, so it is raised while the entry as a whole is being read.
+
+<a id="reality_client_version_core_unsupported"></a>
+### reality_client_version_core_unsupported
+
+**severity:** `error` · **params:** `path`, `reason`
+
+**REALITY client version unavailable**
+
+- **What happened:** The node was skipped because the selected core cannot apply {path}.
+- **Why it happens:** The node requires a core built with with_lx_reality_client_version.
+- **What you can do:**
+  - Select a core that supports the field.
+
+**Where it comes from:**
+
+- Node or subscription level: no field in the registry points at this code, so it is raised while the entry as a whole is being read.
+
+<a id="reality_client_version_invalid"></a>
+### reality_client_version_invalid
+
+**severity:** `error` · **params:** `path`, `value`
+
+**Invalid REALITY client version**
+
+- **What happened:** The node was skipped because {value} is invalid at {path}.
+- **Why it happens:** The core expects three decimal octets separated by dots.
+- **What you can do:**
+  - Use a version such as 0.0.1.
+
+**Where it comes from:**
+
+- [`tls`](protocols/_tls.md)
+  - [`reality.client_version`](protocols/_tls.md#body-reality-client-version) — the value does not fit the field → node dropped
 
 <a id="reality_fp_not_chrome"></a>
 ### reality_fp_not_chrome

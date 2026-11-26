@@ -483,6 +483,13 @@ The node body itself — the sing-box JSON kept in the launcher state. The path 
   - If invalid: removed → [`reality_key_share_invalid`](../warnings.md#reality_key_share_invalid)
   - Meaningless without: `tls.reality.public_key`
   - Only written when: core ≥ `1.14.1-lx.4`, lx fork only
+- <a id="body-tls-reality-client-version"></a>**`tls.reality.client_version`** — Version advertised by this node in the REALITY handshake.
+  - Type: string, must match `^(0|[1-9][0-9]?|1[0-9]{2}|2[0-4][0-9]|25[0-5])(\.(0|[1-9][0-9]?|1[0-9]{2}|2[0-4][0-9]|25[0-5])){2}$`, means "not set": `""`
+  - If invalid: node dropped → [`reality_client_version_invalid`](../warnings.md#reality_client_version_invalid)
+  - Meaningless without: `tls.reality.public_key`
+  - Only written when: lx fork only, build tag `with_lx_reality_client_version`
+  - On a core that lacks it the whole node is dropped at build: `reality_client_version_core_unsupported`
+  - Form: block of the connecting `ref` field, or drawn by a choice group, shown when `tls.reality.enabled` is `true`
 - <a id="body-multiplex"></a>**`multiplex`** — Stream multiplexing settings.
   - Shared sub-schema, expanded below · reference page: [_multiplex](_multiplex.md)
 - <a id="body-multiplex-enabled"></a>**`multiplex.enabled`** — Enable stream multiplexing.
@@ -791,6 +798,7 @@ Every code that can be raised on a node of this scheme, including the ones comin
   - [`tls.spoof_method`](#body-tls-spoof-method) — set without `tls.spoof` → removed
   - [`tls.reality.short_id`](#body-tls-reality-short-id) — set without `tls.reality.public_key` → removed
   - [`tls.reality.key_share`](#body-tls-reality-key-share) — set without `tls.reality.public_key` → removed
+  - [`tls.reality.client_version`](#body-tls-reality-client-version) — set without `tls.reality.public_key` → removed
   - [`transport.xhttp.session_table`](#body-transport-xhttp-session-table) — set without `transport.session_length` → removed
   - [`transport.xhttp.session_length`](#body-transport-xhttp-session-length) — set without `transport.session_table` → removed
 - [`flow_deprecated`](../warnings.md#flow_deprecated)
@@ -802,6 +810,8 @@ Every code that can be raised on a node of this scheme, including the ones comin
   - [`packet_encoding`](#body-packet-encoding) — the value does not fit the field → removed
 - [`port_invalid`](../warnings.md#port_invalid)
   - [`server_port`](#body-server-port) — the value does not fit the field → node dropped
+- [`reality_client_version_invalid`](../warnings.md#reality_client_version_invalid)
+  - [`tls.reality.client_version`](#body-tls-reality-client-version) — the value does not fit the field → node dropped
 - [`reality_fp_not_chrome`](../warnings.md#reality_fp_not_chrome)
   - [`tls.utls.fingerprint`](#body-tls-utls-fingerprint) — the value is anything except `chrome`, `chrome_psk`, `chrome_psk_shuffle`, `chrome_padding_psk_shuffle`, `chrome_pq`, `chrome_pq_psk`, `chrome_155`, `firefox`, `safari`, `random` → kept with a notice
 - [`reality_fp_random_pinned`](../warnings.md#reality_fp_random_pinned)
@@ -916,6 +926,7 @@ Every code that can be raised on a node of this scheme, including the ones comin
 - `encryption` — invalid value
 - `server_port` — invalid value
 - `server` — invalid value
+- `tls.reality.client_version` — invalid value
 - `uuid` — required and missing
 
 **The field is removed, the node lives on**
@@ -942,6 +953,7 @@ Every code that can be raised on a node of this scheme, including the ones comin
 - `tls.fragment` — conflicts with another field of the same node
 - `tls.max_version` — invalid value
 - `tls.min_version` — invalid value
+- `tls.reality.client_version` — conflicts with another field of the same node
 - `tls.reality.enabled` — conflicts with another field of the same node
 - `tls.reality.key_share` — conflicts with another field of the same node
 - `tls.reality.key_share` — invalid value
@@ -983,6 +995,8 @@ Every code that can be raised on a node of this scheme, including the ones comin
 - `encryption` — needs core ≥ `1.14.0-lx.18`, lx fork only
 - `tls.kernel_rx` — needs OS `linux`
 - `tls.kernel_tx` — needs OS `linux`
+- `tls.reality.client_version` — needs lx fork only, build tag `with_lx_reality_client_version`
+- `tls.reality.client_version` — on a core that lacks it the whole node is dropped (`reality_client_version_core_unsupported`)
 - `tls.reality.key_share` — needs core ≥ `1.14.1-lx.4`, lx fork only
 - `transport.xhttp.xmux` — needs core ≥ `1.13.13-lx.1`, lx fork only
 
