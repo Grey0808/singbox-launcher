@@ -122,3 +122,21 @@ func TestParseBalancerFromOptions_LeastTestOrNil(t *testing.T) {
 		t.Error("least_test mode must not be round_robin")
 	}
 }
+
+func TestBalancerRegistrableDomainRoundTrip(t *testing.T) {
+	opts := map[string]interface{}{
+		"mode": "round_robin",
+		"balancer": map[string]interface{}{
+			"sticky_hash": []interface{}{"process", "registrable_domain"},
+		},
+	}
+	form := parseBalancerFromOptions(opts)
+	if !form.Sticky["registrable_domain"] || form.Sticky["domain"] {
+		t.Fatalf("base domain must remain distinct from full hostname: %+v", form.Sticky)
+	}
+	buildBalancerOptions(opts, form)
+	balancer := opts["balancer"].(map[string]interface{})
+	if got := balancer["sticky_hash"]; !reflect.DeepEqual(got, []interface{}{"process", "registrable_domain"}) {
+		t.Fatalf("sticky_hash = %v, want [process registrable_domain]", got)
+	}
+}

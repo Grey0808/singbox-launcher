@@ -324,6 +324,20 @@ func TestTwinRoundRobinEmitsBalancer(t *testing.T) {
 	}
 }
 
+func TestTwinRegistrableDomainHashPreserved(t *testing.T) {
+	pc := directionTestConfig(configtypes.Direction{
+		Tag: "vpn-1", Type: "selector",
+		Auto: &configtypes.DirectionAuto{Mode: configtypes.AutoModeBalancer, Pool: 2,
+			StickyHash: []string{"process", "registrable_domain"}},
+	})
+	groups := generateDirections(t, pc, directionTestNodes("DE-1", "NL-1"), directionTestOptions())
+	bal := groups["vpn-1-auto"]["balancer"].(map[string]interface{})
+	got, _ := bal["sticky_hash"].([]interface{})
+	if len(got) != 2 || got[0] != "process" || got[1] != "registrable_domain" {
+		t.Fatalf("sticky_hash = %v, want [process registrable_domain]", got)
+	}
+}
+
 // Пустой набор липкости выключает её через sentinel: пустой список ядро
 // схлопывает в дефолт, неотличимо от «поле опущено».
 func TestTwinEmptyStickyHashUsesSentinel(t *testing.T) {

@@ -26,7 +26,7 @@ import (
 )
 
 // StickyHashKeys — компоненты sticky_hash в порядке отображения.
-var StickyHashKeys = []string{"process", "domain", "source_ip", "dest_ip", "dest_port"}
+var StickyHashKeys = []string{"process", "domain", "source_ip", "dest_ip", "dest_port", "registrable_domain"}
 
 // LabelWidth — ширина колонки подписей.
 //
@@ -134,17 +134,24 @@ func New(choices Choices) *Form {
 	f.PoolToleranceEntry.SetPlaceHolder("0")
 
 	f.StickyChecks = make(map[string]*widget.Check, len(StickyHashKeys))
-	// Два ряда, а не одна строка: пять чекбоксов в ширину окна не
-	// помещаются, и последний уезжает за край.
+	// Несколько рядов, чтобы длинные подписи не раздвигали диалог.
 	row1 := container.NewHBox()
 	row2 := container.NewHBox()
+	row3 := container.NewHBox()
 	for i, k := range StickyHashKeys {
-		ch := widget.NewCheck(k, nil)
+		label := k
+		if k == "registrable_domain" {
+			label = locale.T("Base domain (new core)")
+		}
+		ch := widget.NewCheck(label, nil)
 		f.StickyChecks[k] = ch
-		if i < 3 {
+		switch {
+		case i < 3:
 			row1.Add(ch)
-		} else {
+		case i < 5:
 			row2.Add(ch)
+		default:
+			row3.Add(ch)
 		}
 	}
 
@@ -157,7 +164,7 @@ func New(choices Choices) *Form {
 		TextRow("Pool size", f.PoolEntry),
 		TextRow("Pool tolerance (ms)", f.PoolToleranceEntry),
 		widget.NewLabel(locale.T("Sticky hash")),
-		container.NewVBox(row1, row2),
+		container.NewVBox(row1, row2, row3),
 	)
 
 	return f

@@ -3137,6 +3137,9 @@
   "Per-process": {
     "value": "По процессам"
   },
+  "Base domain (new core)": {
+    "value": "Базовый домен (новое ядро)"
+  },
   "Sticky hash": {
     "value": "Sticky hash"
   },

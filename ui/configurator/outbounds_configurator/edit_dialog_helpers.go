@@ -14,7 +14,7 @@ import (
 )
 
 // stickyHashKeys — компоненты sticky_hash в порядке отображения в UI.
-var stickyHashKeys = []string{"process", "domain", "source_ip", "dest_ip", "dest_port"}
+var stickyHashKeys = []string{"process", "domain", "source_ip", "dest_ip", "dest_port", "registrable_domain"}
 
 // balancerFormState — плоское представление UI-полей балансировки (SPEC 088),
 // отвязанное от Fyne-виджетов ради тестируемости чтения/записи Options.
